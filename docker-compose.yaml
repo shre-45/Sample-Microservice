@@ -1,0 +1,65 @@
+version: "3.3"
+
+services:
+  user_service:
+    build: ./user_service
+    container_name: user_service
+    ports:
+      - "5001:5001"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: password
+      MYSQL_DB: devops
+    depends_on:
+      - db  
+    networks:
+      - app-network  
+
+  product_service:
+    build: ./product_service
+    container_name: product_service
+    ports:
+      - "5002:5002"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: password
+      MYSQL_DB: devops
+    depends_on:
+      - db 
+    networks:
+      - app-network
+
+  db:
+    image: mysql:5.7
+    container_name: mysql_db
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: devops
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app-network    
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx_reverse_proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - user_service
+      - product_service
+    networks:
+      - app-network  
+volumes:
+  db_data:     
+networks:
+  app-network:
+
+  
+
